@@ -13,7 +13,7 @@ app.use(express.json());
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.ocaqdcq.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -24,32 +24,48 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
+
     await client.connect();
 
     const taskCollection = client.db('taskDB').collection('tasks');
     const usersCollection = client.db('taskDB').collection('users');
+    //my task
+    app.get('/my-tasks', async (req, res) => {
+      const email = req.query.email;
+      // console.log('email from query', email);
+      if (!email) {
+        return res.status(400).send({ error: 'Email is required' });
+      }
 
+      const query = { userEmail: email };
+      const result = await taskCollection.find(query).toArray();
+      res.send(result);
+    });
+
+
+
+
+    //fratured get
     app.get('/tasks/home', async (req, res) => {
       const result = await taskCollection.find({})
-      .sort({deadline: 1})
-      .limit(6)
-      .toArray();
+        .sort({ deadline: 1 })
+        .limit(6)
+        .toArray();
       res.send(result);
     })
     app.get('/tasks', async (req, res) => {
       const result = await taskCollection.find({})
-      .sort({deadline: 1})
-      .toArray();
+        .sort({ deadline: 1 })
+        .toArray();
       res.send(result);
     })
 
 
     app.post('/tasks', async (req, res) => {
       const newTask = req.body;
-      console.log(newTask);
+      // console.log(newTask);
 
-      if(newTask.deadline){
+      if (newTask.deadline) {
         newTask.deadline = new Date(newTask.deadline)
       }
       const result = await taskCollection.insertOne(newTask);
@@ -63,11 +79,20 @@ async function run() {
     });
 
 
+app.delete('/tasks/:id', async (req, res) => {
+  const id = req.params.id;
+  try {
+    const result = await taskCollection.deleteOne({ _id: new ObjectId(id) });
+    res.send(result);
+  } catch (error) {
+    res.status(500).send({ error: 'Failed to delete task' });
+  }
+});
 
 
 
     //myposted task related ApIs
-    
+
 
 
 
