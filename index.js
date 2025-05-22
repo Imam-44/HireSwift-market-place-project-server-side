@@ -3,7 +3,7 @@ const cors = require('cors');
 const app = express();
 const port = process.env.PORT || 5000;
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 
 app.use(cors());
@@ -27,30 +27,49 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
-    const taskCollection = client.db('taskDB').collection('tasks')
-    const usersCollection = client.db('taskDB').collection('users')
+    const taskCollection = client.db('taskDB').collection('tasks');
+    const usersCollection = client.db('taskDB').collection('users');
 
-    app.get('/tasks', async(req, res) => {
-      const result = await taskCollection.find().toArray();
+    app.get('/tasks/home', async (req, res) => {
+      const result = await taskCollection.find({})
+      .sort({deadline: 1})
+      .limit(6)
+      .toArray();
+      res.send(result);
+    })
+    app.get('/tasks', async (req, res) => {
+      const result = await taskCollection.find({})
+      .sort({deadline: 1})
+      .toArray();
       res.send(result);
     })
 
 
-   app.post('/tasks', async(req, res) => {
-    const newTask = req.body;
-    console.log(newTask);
-    const result = await taskCollection.insertOne(newTask);
-    res.send(result);
-   })
+    app.post('/tasks', async (req, res) => {
+      const newTask = req.body;
+      console.log(newTask);
 
-   //user related ApIs
+      if(newTask.deadline){
+        newTask.deadline = new Date(newTask.deadline)
+      }
+      const result = await taskCollection.insertOne(newTask);
+      res.send(result);
+    })
 
-   app.post('/users', async(req, res) => {
-    const userProfile = req.body;
-    console.log(userProfile);
-    const result = await usersCollection.insertOne(userProfile)
-    res.send(result)
-   } )
+    app.get('/tasks/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await taskCollection.findOne({ _id: new ObjectId(id) });
+      res.send(result);
+    });
+
+
+
+
+
+    //myposted task related ApIs
+    
+
+
 
 
     // Send a ping to confirm a successful connection
