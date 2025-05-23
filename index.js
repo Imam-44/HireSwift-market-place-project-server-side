@@ -65,9 +65,9 @@ async function run() {
       const newTask = req.body;
       // console.log(newTask);
 
-      if (newTask.deadline) {
-        newTask.deadline = new Date(newTask.deadline)
-      }
+      // if (newTask.deadline) {
+      //   newTask.deadline = new Date(newTask.deadline)
+      // }
       const result = await taskCollection.insertOne(newTask);
       res.send(result);
     })
@@ -77,17 +77,29 @@ async function run() {
       const result = await taskCollection.findOne({ _id: new ObjectId(id) });
       res.send(result);
     });
+    // update
+    app.put("/tasks/:id", async (req, res) => {
+      const id = req.params.id;
+      const updatedTask = req.body;
+
+      const result = await taskCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updatedTask }
+      );
+
+      res.send(result);
+    });
 
 
-app.delete('/tasks/:id', async (req, res) => {
-  const id = req.params.id;
-  try {
-    const result = await taskCollection.deleteOne({ _id: new ObjectId(id) });
-    res.send(result);
-  } catch (error) {
-    res.status(500).send({ error: 'Failed to delete task' });
-  }
-});
+    app.delete('/tasks/:id', async (req, res) => {
+      const id = req.params.id;
+      try {
+        const result = await taskCollection.deleteOne({ _id: new ObjectId(id) });
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ error: 'Failed to delete task' });
+      }
+    });
 
 
 
