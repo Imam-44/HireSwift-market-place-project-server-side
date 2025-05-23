@@ -113,6 +113,22 @@ async function run() {
       }
     });
 
+    // Count user bids by email
+    app.get("/user-bids-count", async (req, res) => {
+      const email = req.query.email;
+      if (!email) {
+        return res.status(400).send({ error: "Email is required" });
+      }
+
+      try {
+        const count = await bidsCollection.countDocuments({ bidderEmail: email });
+        res.send({ count });
+      } catch (error) {
+        res.status(500).send({ error: "Failed to count bids" });
+      }
+    });
+
+
 
     //bids task related ApIs
     // Express server-side (e.g., server.js বা routes/bids.js)
