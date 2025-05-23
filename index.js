@@ -101,9 +101,26 @@ async function run() {
       }
     });
 
+    const bidsCollection = client.db('taskDB').collection('bids');
+
+    app.get('/bids/:taskId', async (req, res) => {
+      const taskId = req.params.taskId;
+      try {
+        const bids = await bidsCollection.find({ taskId }).toArray();
+        res.send(bids);
+      } catch (err) {
+        res.status(500).send({ message: "Error fetching bids", error: err });
+      }
+    });
 
 
-    //myposted task related ApIs
+    //bids task related ApIs
+    // Express server-side (e.g., server.js বা routes/bids.js)
+    app.post("/bids", async (req, res) => {
+      const bid = req.body;
+      const result = await bidsCollection.insertOne(bid);
+      res.send(result);
+    });
 
 
 
